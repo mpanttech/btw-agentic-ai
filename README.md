@@ -123,10 +123,45 @@ The pilot was deliberately chosen because it exercises every layer — content m
 
 ## Using this repository inside Claude Code
 
-1. Open this directory as the workspace.
-2. `CLAUDE.md` is loaded automatically.
-3. Skills become callable by name; slash commands appear under `/commands/`.
-4. To start a new requirement: `/analyse-requirements path/to/brd.md`.
+### 1. Run from the project root
+
+Claude Code only discovers project-level skills and slash commands when the **current working directory is the project root**:
+
+```powershell
+cd C:\path\to\btw-agentic-ai
+claude
+```
+
+Running Claude Code from elsewhere (e.g. your home directory) will result in `Unknown command: /analyse-requirements` because the resolver cannot see this project's `.claude/` folder.
+
+### 2. Two parallel folders — what's the difference?
+
+| Folder | Purpose | Who reads it |
+|---|---|---|
+| `commands/` and `skills/` (top-level) | **Human-readable playbook documentation.** Describes the intent, contracts, and rationale of each command/skill. Lives in the diff. Used in onboarding and PR reviews. | Humans |
+| `.claude/commands/` and `.claude/skills/` | **Executable definitions** auto-discovered by Claude Code. Slash commands are prompt templates that use `$ARGUMENTS` for the input. Skill `SKILL.md` files are loaded by name. | Claude Code |
+
+The two are kept consistent intentionally. If you change one, mirror the change in the other (or update one and run a sync script).
+
+### 3. Slash commands
+
+Once you `cd` into the project and start Claude Code, these commands resolve:
+
+| Command | Argument shape |
+|---|---|
+| `/analyse-requirements` | `<path-to-doc-or-requirement-id>` |
+| `/generate-content-model` | `<requirement-id>` |
+| `/generate-nextjs-component` | `<requirement-id> <ComponentName>` |
+| `/validate-guardrails` | `<path-or-glob>` |
+| `/generate-report` | `<scope> [--audience ...]` |
+
+### 4. CLAUDE.md is loaded automatically
+
+`CLAUDE.md` at the repo root is read at session start. It carries the target architecture, mandatory principles, and operating rules — every command and skill inherits this context.
+
+### 5. Skills
+
+Skills under `.claude/skills/<name>/SKILL.md` are auto-discovered. They are invoked by the slash commands and can also be called directly by name when relevant.
 
 ## Programmatic use — Claude Agent SDK
 
